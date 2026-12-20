@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  --color-bg: #0e1512;
+  --color-panel: #141d19;
+  --color-panel2: #1a2621;
+  --color-line: #263630;
+  --color-ink: #e9efe6;
+  --color-mute: #8fa398;
+  --color-lime: #a5d86a;
+  --color-emerald: #34c38f;
+  --color-warn: #e0b04a;
+  --color-bad: #e0675a;
+}
+
+html, body, #root { height: 100%; }
+body { margin: 0; background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); font-size: 14px; }
+* { scrollbar-width: thin; scrollbar-color: #2c3f37 transparent; }
+a { color: inherit; text-decoration: none; }
+.leaflet-container { background: #0e1512; border-radius: 6px; font-family: inherit; }
+input, select, textarea { background: var(--color-panel2); border: 1px solid var(--color-line); border-radius: 6px; padding: 6px 10px; color: var(--color-ink); outline: none; }
+input:focus, select:focus, textarea:focus { border-color: var(--color-emerald); }
+@keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.fade { animation: fadein .25s ease-out; }

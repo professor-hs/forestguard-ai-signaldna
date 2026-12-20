@@ -1,0 +1,24 @@
+# Secrets & local environment
+.env
+*.env
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Node / Frontend
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local runtime data & generated artifacts
+*.db
+*.db-shm
+*.db-wal
+backend/uploads/
+backend/model_store/
+backend/reports_out/
