@@ -122,3 +122,17 @@ Implemented in `backend/app/integrations/adaption_service.py` and `backend/app/a
 cd forestguard-ai\backend
 .venv\Scripts\python.exe -m pytest tests -v
 ```
+
+---
+
+## Mission 02 — The Ghost Population (Offline-First)
+
+Integrated directly into ForestGuard AI — SignalDNA under **The Ghost Population** sidebar view and `/api/ghost-population/*` endpoints:
+
+- **Ingestion & Data Quality:** Upload the supplementary dataset ZIP or all 6 CSVs (`sites.csv`, `species.csv`, `surveys.csv`, `detector_outputs.csv`, `habitat_by_wave.csv`, `reference_occupancy.csv`). Raw files are preserved untouched; whitespace, casing, duplicates, invalid scores, and zero-active-minute surveys are logged in a Data-Quality Report.
+- **Strict CAL/BLIND Separation:** Labelled CAL sites are isolated from BLIND sites; any BLIND site entering training raises a `ValueError`.
+- **Hierarchical Occupancy-Detection Model:** Estimates ecological occupancy `ψ(i,s,w)` and conditional detection `p(i,s,j)` with Bayesian posterior updates across repeated surveys, site-grouped K-fold CV on CAL, and comparison against raw-detection baselines.
+- **Ghost Trend & Regional Analysis:** Classifies trends across `W0`–`W3` and `CENTRAL`/`NORTH`/`SOUTH` into 7 scientific categories distinguishing genuine ecological change from reduced coverage or sensor reliability drops.
+- **Constrained MILP Field-Verification Planner:** Uses `scipy.optimize.milp` to maximise investigation priority subject to `Σ(audit_cost_i * x_i) ≤ 30` and `≥ 2` sites per region, with auditable manual overrides.
+- **Detailed Docs:** [GHOST_POPULATION.md](docs/GHOST_POPULATION.md), [OCCUPANCY_MODEL.md](docs/OCCUPANCY_MODEL.md), [DATASET_SCHEMA.md](docs/DATASET_SCHEMA.md), [FIELD_VERIFICATION.md](docs/FIELD_VERIFICATION.md).
+

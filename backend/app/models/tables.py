@@ -338,3 +338,131 @@ class AuditLog(Base):
     target_id = Column(String(80), nullable=True)
     details = Column(JSON, default=dict)
     created_at = Column(DateTime, default=now)
+
+
+# ------------------------------------------------------------------ Mission 02: The Ghost Population
+class GhostRun(Base):
+    __tablename__ = "ghost_runs"
+    id = Column(Integer, primary_key=True)
+    dataset_version = Column(String(80), nullable=False)
+    model_version = Column(String(80), default="hierarchical-occ-v1")
+    status = Column(String(30), default="ingested")   # ingested|trained|failed
+    counts = Column(JSON, default=dict)
+    data_quality_report = Column(JSON, default=dict)
+    cal_blind_split = Column(JSON, default=dict)
+    model_metrics = Column(JSON, default=dict)
+    parameters = Column(JSON, default=dict)
+    provenance = Column(JSON, default=dict)
+    created_at = Column(DateTime, default=now)
+
+
+class GhostSite(Base):
+    __tablename__ = "ghost_sites"
+    id = Column(Integer, primary_key=True)
+    site_id = Column(String(60), unique=True, index=True, nullable=False)
+    region = Column(String(40), index=True, nullable=False)
+    elevation_m = Column(Float, nullable=True)
+    initial_canopy = Column(Float, nullable=True)
+    initial_isolation = Column(Float, nullable=True)
+    audit_cost = Column(Float, nullable=False, default=1.0)
+    split = Column(String(20), index=True, default="BLIND")  # CAL|BLIND
+    lat = Column(Float, nullable=True)
+    lon = Column(Float, nullable=True)
+
+
+class GhostSpecies(Base):
+    __tablename__ = "ghost_species"
+    id = Column(Integer, primary_key=True)
+    species_id = Column(String(60), unique=True, index=True, nullable=False)
+    name = Column(String(200), nullable=True)
+    guild = Column(String(80), nullable=True)
+    audio_suitability = Column(Float, nullable=True)
+    camera_suitability = Column(Float, nullable=True)
+    conservation_weight = Column(Float, default=1.0)
+
+
+class GhostHabitat(Base):
+    __tablename__ = "ghost_habitat"
+    id = Column(Integer, primary_key=True)
+    site_id = Column(String(60), ForeignKey("ghost_sites.site_id"), index=True)
+    wave = Column(String(20), index=True)
+    canopy_fraction = Column(Float, nullable=True)
+    fragmentation = Column(Float, nullable=True)
+    disturbance_index = Column(Float, nullable=True)
+    water_availability = Column(Float, nullable=True)
+
+
+class GhostSurvey(Base):
+    __tablename__ = "ghost_surveys"
+    id = Column(Integer, primary_key=True)
+    survey_id = Column(String(80), unique=True, index=True, nullable=False)
+    site_id = Column(String(60), ForeignKey("ghost_sites.site_id"), index=True)
+    wave = Column(String(20), index=True)
+    replicate = Column(Integer, nullable=True)
+    modality = Column(String(30), nullable=True)       # camera|audio
+    scheduled_minutes = Column(Float, nullable=True)
+    active_minutes = Column(Float, nullable=True)
+    noise_index = Column(Float, nullable=True)
+    obstruction_index = Column(Float, nullable=True)
+    rain_index = Column(Float, nullable=True)
+    firmware = Column(String(60), nullable=True)
+    time_of_day = Column(String(40), nullable=True)
+
+
+class GhostDetectorOutput(Base):
+    __tablename__ = "ghost_detector_outputs"
+    id = Column(Integer, primary_key=True)
+    survey_id = Column(String(80), ForeignKey("ghost_surveys.survey_id"), index=True)
+    species_id = Column(String(60), ForeignKey("ghost_species.species_id"), index=True)
+    reported_detection = Column(Integer, nullable=True)  # 0|1|None
+    model_score = Column(Float, nullable=True)
+    event_count = Column(Integer, nullable=True)
+    is_valid = Column(Boolean, default=True)
+
+
+class GhostReferenceOccupancy(Base):
+    __tablename__ = "ghost_reference_occupancy"
+    id = Column(Integer, primary_key=True)
+    site_id = Column(String(60), ForeignKey("ghost_sites.site_id"), index=True)
+    species_id = Column(String(60), ForeignKey("ghost_species.species_id"), index=True)
+    wave = Column(String(20), index=True)
+    occupied = Column(Integer, nullable=False)  # 0|1 (CAL sites ONLY)
+
+
+class GhostPrediction(Base):
+    __tablename__ = "ghost_predictions"
+    id = Column(Integer, primary_key=True)
+    run_id = Column(Integer, ForeignKey("ghost_runs.id"), index=True)
+    site_id = Column(String(60), index=True)
+    species_id = Column(String(60), index=True)
+    wave = Column(String(20), index=True)
+    split = Column(String(20), index=True)  # CAL|BLIND
+    raw_detection_rate = Column(Float, nullable=True)
+    estimated_occupancy = Column(Float, nullable=False)
+    detection_prob = Column(Float, nullable=True)
+    ci_low = Column(Float, nullable=True)
+    ci_high = Column(Float, nullable=True)
+    uncertainty = Column(Float, nullable=False)
+    confidence_category = Column(String(40), nullable=False)
+    effective_effort = Column(Float, default=0.0)
+    observation_coverage = Column(Float, default=0.0)
+    n_surveys = Column(Integer, default=0)
+    trend_category = Column(String(80), nullable=True)
+    explanation = Column(Text, nullable=True)
+    warnings = Column(JSON, default=list)
+    priority_score = Column(Float, default=0.0)
+
+
+class GhostVerificationPlan(Base):
+    __tablename__ = "ghost_verification_plans"
+    id = Column(Integer, primary_key=True)
+    run_id = Column(Integer, ForeignKey("ghost_runs.id"), index=True)
+    budget_limit = Column(Float, default=30.0)
+    min_per_region = Column(Integer, default=2)
+    total_cost = Column(Float, default=0.0)
+    remaining_budget = Column(Float, default=30.0)
+    feasible = Column(Boolean, default=True)
+    message = Column(Text, nullable=True)
+    selected_sites = Column(JSON, default=list)
+    manual_overrides = Column(JSON, default=dict)
+    created_at = Column(DateTime, default=now)

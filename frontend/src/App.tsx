@@ -21,6 +21,7 @@ import SensorNodes from './pages/SensorNodes'
 import WelfareAlerts from './pages/WelfareAlerts'
 import Hazards from './pages/Hazards'
 import DroneRequests from './pages/DroneRequests'
+import GhostPopulation from './pages/GhostPopulation'
 
 export default function App() {
   return (
@@ -29,6 +30,7 @@ export default function App() {
         <Routes>
           <Route element={<AppLayout />}>
             <Route index element={<Overview />} />
+            <Route path="ghost-population" element={<GhostPopulation />} />
             <Route path="observations" element={<Observations />} />
             <Route path="species" element={<Species />} />
             <Route path="signal-dna" element={<SignalDNA />} />

@@ -1,11 +1,11 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useState } from 'react'
-import { Activity, Radio, Leaf, Fingerprint, HelpCircle, Network, AudioWaveform, Image as Img, Database, Cpu, BarChart3, RefreshCw, Map as MapIcon, Sparkles, Plug, FileText, Settings, LayoutDashboard, Menu, Server, HeartPulse, Flame, Plane } from 'lucide-react'
+import { Activity, Radio, Leaf, Fingerprint, HelpCircle, Network, AudioWaveform, Image as Img, Database, Cpu, BarChart3, RefreshCw, Map as MapIcon, Sparkles, Plug, FileText, Settings, LayoutDashboard, Menu, Server, HeartPulse, Flame, Plane, Ghost } from 'lucide-react'
 import { useAsync } from '../components/ui'
 import { api } from '../services/api'
 
 const nav = [
-  ['/', 'Command Centre', LayoutDashboard], ['/observations', 'Live Observations', Radio], ['/nodes', 'Sensor Nodes & Hex', Server],
+  ['/', 'Command Centre', LayoutDashboard], ['/ghost-population', 'The Ghost Population', Ghost], ['/observations', 'Live Observations', Radio], ['/nodes', 'Sensor Nodes & Hex', Server],
   ['/map', 'Ecological Map', MapIcon], ['/species', 'Species Intelligence', Leaf], ['/signal-dna', 'Signal DNA', Fingerprint],
   ['/unknown', 'Unknown Discoveries', HelpCircle], ['/clusters', 'Discovery Clusters', Network],
   ['/audio-lab', 'Audio Laboratory', AudioWaveform], ['/image-lab', 'Image Laboratory', Img], ['/datasets', 'Dataset Studio', Database],
