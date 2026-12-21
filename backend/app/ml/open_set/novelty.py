@@ -166,8 +166,15 @@ def decide(obs: Observation, libs: dict, noise: dict | None) -> dict:
     out = {"modalities_used": used, "modalities_missing": missing, "per_modality": parts,
            "noise": noise, "quality": qual}
 
-    if noise and noise["verdict"] not in ("biological", "unresolved", "insects") and noise["scores"][noise["verdict"]] >= 0.35 \
-            and noise["scores"]["biological"] < noise["scores"][noise["verdict"]]:
+    strong_audio_match = bool(parts.get("audio", {}).get("available") and parts["audio"].get("novelty", 1.0) < 0.25)
+    if (
+        "image" not in used
+        and not strong_audio_match
+        and noise
+        and noise["verdict"] not in ("biological", "unresolved", "insects")
+        and noise["scores"][noise["verdict"]] >= 0.35
+        and noise["scores"]["biological"] < noise["scores"][noise["verdict"]]
+    ):
         out.update(category="noise", noise_type=noise["verdict"], novelty=None, species=None, confidence=None,
                    reason=f"Dominant non-biological spectral signature ({noise['verdict']}, score "
                           f"{noise['scores'][noise['verdict']]:.2f} > biological {noise['scores']['biological']:.2f}).")

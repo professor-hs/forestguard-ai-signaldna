@@ -104,7 +104,8 @@ def extract_features(db: Session, obs: Observation):
 
 
 def classify(db: Session, ids=None):
-    """Open-set classification of analysed observations against the current prototype library."""
+    """Open-set classification of analysed observations against the current prototype library + ecological plausibility."""
+    from app.ml.fusion.plausibility import assess_plausibility
     libs = build_libraries(db)
     q = db.query(Observation).filter(Observation.status == "analyzed")
     if ids: q = q.filter(Observation.id.in_(ids))
@@ -115,7 +116,8 @@ def classify(db: Session, ids=None):
         o.category, o.novelty_score, o.confidence = d["category"], d.get("novelty"), d.get("confidence")
         o.predicted_species = d.get("species") if d["category"] in ("known", "ambiguous") else None
         o.noise_type = d.get("noise_type")
-        o.analysis = {**(o.analysis or {}), "decision": d,
+        plaus = assess_plausibility(db, o, o.predicted_species)
+        o.analysis = {**(o.analysis or {}), "decision": d, "ecological_plausibility": plaus,
                       "libraries": {m: {"classes": l.classes, "tau": l.tau, "calibration": l.calibration} for m, l in libs.items()}}
         n += 1
     db.commit()

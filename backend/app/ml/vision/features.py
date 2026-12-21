@@ -87,7 +87,12 @@ def extract(path: str) -> dict:
             vec = None
     if vec is None:
         vec = _handcrafted(img)
+    insufficient = bool(blur < 60 or obstruction > 0.6 or qscore < 0.35)
+    insufficient_reason = None
+    if insufficient:
+        insufficient_reason = "INSUFFICIENT VISUAL EVIDENCE: " + ", ".join(issues or ["low visual quality"]) + ". Do not infer exact species, age, sex, or weight from partial/blurred views."
     return {"vector": np.nan_to_num(vec).tolist(),
             "quality": {"width": w, "height": h, "blur_laplacian_var": blur, "brightness": bright,
-                        "obstruction_score": obstruction, "issues": issues, "quality_score": qscore},
+                        "obstruction_score": obstruction, "issues": issues, "quality_score": qscore,
+                        "insufficient_visual_evidence": insufficient, "insufficient_reason": insufficient_reason},
             "config": {"resize": SIZE, "backbone": backbone}}

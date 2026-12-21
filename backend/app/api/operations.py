@@ -10,7 +10,7 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database.db import get_db
-from app.models.tables import WelfareAlert, HazardEvent, DroneRequest, AuditLog
+from app.models.tables import WelfareAlert, HazardEvent, DroneRequest, AuditLog, ObservationReview, Observation
 
 router = APIRouter()
 
@@ -235,3 +235,51 @@ def list_audit_logs(action: str | None = None, target_type: str | None = None, l
          "target_id": r.target_id, "details": r.details or {}, "created_at": r.created_at.isoformat()}
         for r in rows
     ]}
+
+
+# ------------------------------------------------------------------ Field Scientist Reviews (never overwrites model output)
+@router.get("/reviews")
+def list_reviews(observation_id: int | None = None, limit: int = 100, db: Session = Depends(get_db)):
+    q = db.query(ObservationReview)
+    if observation_id is not None:
+        q = q.filter_by(observation_id=observation_id)
+    rows = q.order_by(ObservationReview.id.desc()).limit(limit).all()
+    return {"total": len(rows), "items": [
+        {"id": r.id, "observation_id": r.observation_id, "reviewer": r.reviewer, "decision": r.decision,
+         "suggested_species": r.suggested_species, "notes": r.notes,
+         "original_model_category": r.original_model_category, "original_model_species": r.original_model_species,
+         "created_at": r.created_at.isoformat()}
+        for r in rows
+    ]}
+
+
+@router.post("/reviews", status_code=201)
+def create_review(body: dict, db: Session = Depends(get_db)):
+    oid = body.get("observation_id")
+    decision = body.get("decision")
+    reviewer = (body.get("reviewer") or "Field Scientist").strip()
+    if not oid or decision not in ("accepted", "rejected", "unresolved", "confirmed_unknown_candidate"):
+        raise HTTPException(422, "Provide observation_id and decision in (accepted|rejected|unresolved|confirmed_unknown_candidate).")
+    obs = db.get(Observation, int(oid))
+    if not obs:
+        raise HTTPException(404, "Observation not found")
+    rev = ObservationReview(
+        observation_id=obs.id, reviewer=reviewer, decision=decision,
+        suggested_species=body.get("suggested_species"), notes=body.get("notes"),
+        original_model_category=obs.category, original_model_species=obs.predicted_species,
+    )
+    db.add(rev); db.flush()
+    _audit(db, "observation_reviewed", "observation", str(obs.id), {"decision": decision, "reviewer": reviewer, "original_model_preserved": True}, actor=reviewer)
+    db.commit()
+    return {"id": rev.id, "observation_id": obs.id, "reviewer": reviewer, "decision": decision,
+            "original_model_category": obs.category, "original_model_species": obs.predicted_species,
+            "note": "Original model prediction preserved untouched alongside reviewer decision."}
+
+
+@router.get("/ecological-context/{oid}")
+def ecological_context(oid: int, db: Session = Depends(get_db)):
+    from app.ml.fusion.plausibility import assess_plausibility
+    obs = db.get(Observation, oid)
+    if not obs:
+        raise HTTPException(404, "Observation not found")
+    return assess_plausibility(db, obs, obs.predicted_species or obs.label)

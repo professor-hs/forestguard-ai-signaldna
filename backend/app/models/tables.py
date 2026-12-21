@@ -340,6 +340,20 @@ class AuditLog(Base):
     created_at = Column(DateTime, default=now)
 
 
+class ObservationReview(Base):
+    """Stores field-scientist review decisions SEPARATELY from original model predictions."""
+    __tablename__ = "observation_reviews"
+    id = Column(Integer, primary_key=True)
+    observation_id = Column(Integer, ForeignKey("observations.id"), index=True, nullable=False)
+    reviewer = Column(String(120), nullable=False)
+    decision = Column(String(40), nullable=False)   # accepted|rejected|unresolved|confirmed_unknown_candidate
+    suggested_species = Column(String(200), nullable=True)
+    notes = Column(Text, nullable=True)
+    original_model_category = Column(String(40), nullable=True)
+    original_model_species = Column(String(200), nullable=True)
+    created_at = Column(DateTime, default=now)
+
+
 # ------------------------------------------------------------------ Mission 02: The Ghost Population
 class GhostRun(Base):
     __tablename__ = "ghost_runs"

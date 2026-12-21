@@ -94,11 +94,14 @@ def test_welfare_hazard_drone_and_audit():
 
 def test_coordinate_masking_and_adaption_cost_guard():
     with TestClient(app) as c:
-        c.post("/api/observations/upload", data={"lat": "11.41234", "lon": "76.69876", "habitat": "shola"})
+        up = c.post("/api/observations/upload", data={"lat": "11.41234", "lon": "76.69876", "habitat": "shola"}).json()
+        oid = up["observation"]["id"]
         d_raw = c.get("/api/dashboard?mask_coords=false").json()
         d_mask = c.get("/api/dashboard?mask_coords=true").json()
-        assert d_raw["geo"][0]["lat"] == 11.41234
-        assert d_mask["geo"][0]["lat"] == 11.4 and d_mask["geo"][0]["coords_masked"] is True
+        p_raw = next(p for p in d_raw["geo"] if p["id"] == oid)
+        p_mask = next(p for p in d_mask["geo"] if p["id"] == oid)
+        assert p_raw["lat"] == 11.41234
+        assert p_mask["lat"] == 11.4 and p_mask["coords_masked"] is True
 
         # Adaption cost confirmation guard
         r = c.post("/api/adaption/training/start", json={"dataset_id": "ds_1", "confirm_cost": False})
