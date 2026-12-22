@@ -108,7 +108,8 @@ class Library:
             for t in cand:
                 j = np.mean(np.array(own) >= t) - np.mean(np.array(other) >= t)
                 if j > best: best, tau = j, float(t)
-            info.update(method="youden_J_loo", youden_j=float(best), status="calibrated")
+            tau = max(tau, 0.15)  # never accept negative/near-zero cosine similarity as a known match
+            info.update(method="youden_J_loo", youden_j=float(best), status="calibrated", floor_applied=(tau == 0.15))
             return tau, info
         if len(own) >= 5:
             info.update(method="p5_own_class_loo", status="calibrated")

@@ -22,3 +22,4 @@ dist/
 backend/uploads/
 backend/model_store/
 backend/reports_out/
+datasets/real_samples/
