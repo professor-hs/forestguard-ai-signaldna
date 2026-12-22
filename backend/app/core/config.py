@@ -11,12 +11,14 @@ load_dotenv(BASE_DIR / ".env")
 
 class Settings:
     app_name = "ForestGuard AI - SignalDNA"
-    database_url = os.getenv("DATABASE_URL", f"sqlite:///{(BASE_DIR / 'signaldna.db').as_posix()}")
-    upload_dir = Path(os.getenv("UPLOAD_DIR", BASE_DIR / "uploads"))
-    model_dir = Path(os.getenv("MODEL_DIR", BASE_DIR / "model_store"))
-    report_dir = Path(os.getenv("REPORT_DIR", BASE_DIR / "reports_out"))
+    _on_vercel = bool(os.getenv("VERCEL"))
+    _data_root = Path("/tmp/forestguard") if _on_vercel else BASE_DIR
+    database_url = os.getenv("DATABASE_URL", f"sqlite:///{(_data_root / 'signaldna.db').as_posix()}")
+    upload_dir = Path(os.getenv("UPLOAD_DIR", _data_root / "uploads"))
+    model_dir = Path(os.getenv("MODEL_DIR", _data_root / "model_store"))
+    report_dir = Path(os.getenv("REPORT_DIR", _data_root / "reports_out"))
     max_upload_mb = int(os.getenv("MAX_UPLOAD_MB", "60"))
-    cors_origins = [o.strip() for o in os.getenv(
+    cors_origins = ["*"] if _on_vercel else [o.strip() for o in os.getenv(
         "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
     xeno_canto_api_key = os.getenv("XENO_CANTO_API_KEY", "")
     adaption_api_key = os.getenv("ADAPTION_API_KEY", "")

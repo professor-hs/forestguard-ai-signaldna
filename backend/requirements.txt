@@ -8,12 +8,8 @@ httpx
 numpy
 scipy
 scikit-learn
-librosa
 soundfile
-opencv-python-headless
 pillow
 reportlab
-umap-learn
 python-dotenv
 truststore
-pytest

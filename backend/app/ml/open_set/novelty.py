@@ -191,9 +191,9 @@ def decide(obs: Observation, libs: dict, noise: dict | None) -> dict:
     conf = sum(parts[m]["confidence"] * w[m] for m in used) / tw
     votes = defaultdict(float)
     for m in used:
-        if parts[m]["novelty"] < 0.5: votes[parts[m]["species"]] += w[m]
+        if parts[m]["novelty"] <= 0.55: votes[parts[m]["species"]] += w[m]
     species = max(votes, key=votes.get) if votes else parts[used[0]]["species"]
-    disagree = len({parts[m]["species"] for m in used if parts[m]["novelty"] < 0.5}) > 1
+    disagree = len({parts[m]["species"] for m in used if parts[m]["novelty"] <= 0.55}) > 1
     small_margin = any((parts[m]["margin"] is not None and parts[m]["margin"] < 0.03) for m in used)
     poor = min(qual[m] for m in used) < 0.3
     out.update(novelty=float(nov), confidence=float(conf), species=species, noise_type=None,
